@@ -3,83 +3,89 @@ name: unity-mcp-setup
 description: Use when the user wants to control the Unity Editor from Claude Code, install or connect Unity MCP, or troubleshoot a Unity MCP connection that shows disconnected in `claude mcp list`.
 triggers:
   - "Unity MCP"
+  - "install Unity MCP"
+  - "connect Unity to Claude"
+  - "control Unity from Claude"
   - "unity 接 claude"
   - "unity接claude"
   - "操控Unity"
   - "Unity MCP 连不上"
-  - "install Unity MCP"
   - "控制 Unity 编辑器"
 ---
 
-# Unity MCP 接入 Claude Code
+# Unity MCP → Claude Code Setup
 
-让 Claude Code 直接操控 Unity 编辑器（建物体、写脚本、搭场景、调材质、跑测试、截图），全部通过对话完成。
+Control the Unity Editor from Claude Code (create objects, write scripts, build scenes, tweak materials, run tests, screenshots) — all through conversation.
 
-**连接原理（HTTP 模式，无需装 Python/uv）：**
+**How it works (HTTP mode, no Python/uv needed):**
 
 ```
-[Unity 编辑器]  ──装插件「MCP for Unity」──▶  本地 HTTP 服务 http://127.0.0.1:8080/mcp
-[Claude Code]   ──────── 注册这个地址 ─────▶  连上即可对话操控 Unity
+[Unity Editor]  ──install "MCP for Unity" plugin──▶  local HTTP server http://127.0.0.1:8080/mcp
+[Claude Code]   ─────── register that URL ────────▶  connected → control Unity by chat
 ```
+
+中文版见 [SKILL.zh.md](SKILL.zh.md)。
 
 ---
 
-## 何时使用
+## When to Use
 
-- 用户想让 Claude 操控 Unity / 用对话建场景、写脚本
-- 用户要安装或连接 Unity MCP
-- `claude mcp list` 里 UnityMCP 显示未连接（disconnected / 报错）
-- 新机器 / 重装后要恢复 Unity MCP
+- User wants to control Unity from Claude Code
+- User wants to install or connect Unity MCP
+- `claude mcp list` shows UnityMCP disconnected / erroring
+- New machine / reinstall needs to restore Unity MCP
 
-## 前置条件
+## Prerequisites
 
-| 项 | 要求 |
+| Item | Requirement |
 |---|---|
-| Unity 编辑器 | 2022.3+ / 2023 / Unity 6 均可（实测 2022.3.62f2） |
-| Claude Code CLI | `claude` 命令可用 |
+| Unity Editor | 2022.3+ / 2023 / Unity 6 (tested 2022.3.62f2) |
+| Claude Code CLI | `claude` command available |
 
-> 插件的 HTTP Bridge 内部依赖 Python，但**无需手动安装或配 PATH**，插件自己处理。
+> The plugin's HTTP Bridge uses Python internally, but **no manual install or PATH setup is needed**.
 
 ---
 
-## 安装步骤（5 步，照着做）
+## Installation (5 steps)
 
-### 第 1 步：Unity 装插件「MCP for Unity」
+### Step 1: Install the "MCP for Unity" plugin
 
-两种方式任选：
+Either:
 
-**A. 图形界面**：Unity 菜单 `Window` → `Package Manager` → 左上 `+` → `Add package from git URL...`，粘贴：
+**A. UI**: Unity menu `Window` → `Package Manager` → `+` (top-left) → `Add package from git URL...`, paste:
 
 ```
 https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.0.0
 ```
 
-**B. 改 manifest.json**：打开 `Packages/manifest.json`，在 `dependencies` 加一行：
+**B. manifest.json**: open `Packages/manifest.json`, add to `dependencies`:
 
 ```json
 "com.coplaydev.unity-mcp": "https://github.com/CoplayDev/unity-mcp.git?path=/MCPForUnity#v10.0.0"
 ```
 
-等 Unity 编译完成（右下角进度条消失）再继续。
+Wait for Unity to finish compiling (progress bar gone).
 
-### 第 2 步：启动 HTTP Bridge（最关键）
+### Step 2: Start the HTTP Bridge (most critical)
 
-Unity 菜单 `Tools` → `MCP For Unity`，找到 **Bridge / HTTP Server**，点 **Start**，监听 `8080` 端口。
+Unity menu `Tools` → `MCP For Unity`, find **Bridge / HTTP Server**, click **Start**, listening on port `8080`.
 
-验证端口已通：
+Verify the port is up:
+
 ```
 curl http://127.0.0.1:8080/mcp
 ```
 
-> ⚠️ **Unity 编辑器必须保持打开、Bridge 保持运行**，Claude 才连得上。这是「连不上」的第一原因。
+> ⚠️ **Unity Editor must stay open and the Bridge must stay running.** This is the #1 cause of "can't connect".
 
-### 第 3 步：Claude Code 注册 MCP
+### Step 3: Register MCP in Claude Code
 
 ```
 claude mcp add --scope user --transport http UnityMCP http://127.0.0.1:8080/mcp
 ```
 
-等价手写配置（`~/.claude.json` 的 `mcpServers`）：
+Equivalent manual config (`mcpServers` in `~/.claude.json`):
+
 ```json
 "UnityMCP": {
   "type": "http",
@@ -87,76 +93,77 @@ claude mcp add --scope user --transport http UnityMCP http://127.0.0.1:8080/mcp
 }
 ```
 
-### 第 4 步：验证
+### Step 4: Verify
 
 ```
 claude mcp list
 ```
 
-看到即成功：
+Success looks like:
+
 ```
 UnityMCP: http://127.0.0.1:8080/mcp (HTTP) - ✔ Connected
 ```
 
-### 第 5 步：重启 Claude Code 会话
+### Step 5: Restart the Claude Code session
 
-新加的 MCP 工具**必须重启会话才加载**（`/exit` 重进，或关掉重开）。
-
----
-
-## 快速验证能用
-
-让 Claude 做最小操作，任选：
-- 「在场景里创建一个 Cube」
-- 「列出当前场景的层级结构」
-
-能执行即全通。
+Newly added MCP tools load only after a session restart (`/exit` and re-enter).
 
 ---
 
-## 排错表
+## Quick smoke test
 
-| 现象 | 原因 | 解决 |
+Ask Claude to do a minimal operation, e.g.:
+- "Create a Cube in the scene"
+- "List the current scene hierarchy"
+
+If it executes, everything is wired up.
+
+---
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
 |---|---|---|
-| UnityMCP 没 Connected | Unity 没开 / Bridge 没启动 | 开 Unity → 启 Bridge → 再 `claude mcp list` |
-| 加完工具看不到 | 没重启会话 | `/exit` 重进 |
-| 8080 连不上 / 被占 | 别的程序占了 8080 | 插件里改端口，同步改注册 URL |
-| 多个 Unity 实例 | 服务端分不清连谁 | 让 AI 用 `set_active_instance` 选实例 |
-| 脚本改完报错 | 没查编译结果 | 让 AI 用 `read_console` 查编译错误 |
+| UnityMCP not Connected | Unity closed / Bridge not running | Open Unity → start Bridge → re-run `claude mcp list` |
+| Tools don't show up | Session not restarted | `/exit` and re-enter |
+| Port 8080 unreachable / taken | Another app on 8080 | Change port in plugin, update the registration URL |
+| Multiple Unity instances | Server can't tell which to use | Ask AI to use `set_active_instance` |
+| Script edit errors | Didn't check compile result | Ask AI to use `read_console` |
 
 ---
 
-## 关键坑（新手必踩）
+## Common mistakes (beginners hit these)
 
-1. **插件要用 git URL 装**（不是搜 Unity Registry）——最易装错的一步。
-2. **HTTP 模式不用装 uv/uvx，不用配 Python PATH**。
-3. **加完必须重启会话**才加载工具。
-4. **Unity 必须开着 + Bridge 运行**，否则永远连不上。
-
----
-
-## 日常使用要点（给接手的 AI）
-
-1. **先读后改**：先读资源（`editor_state` / `project_info` / `instances`）了解状态，再用工具改引擎。
-2. **改脚本必查错**：创建/修改脚本后，用 `read_console` 确认无编译错误再继续。
-3. **路径约定**：路径相对项目 `Assets/`，用正斜杠 `/`。
-4. **场景最小化**：新建场景记得加 Camera + Directional Light。
-5. **改工具要重启**：换工具集 / 重装插件后重启会话才生效。
+1. **Install the plugin via git URL** (not Unity Registry) — the most common wrong turn.
+2. **No uv/uvx, no Python PATH setup** — HTTP mode handles it internally.
+3. **Restart the session after adding** or the tools never load.
+4. **Unity must be open + Bridge running** or it will never connect.
 
 ---
 
-## 快速重连（已装过，只断了）
+## Usage tips (for the AI taking over)
+
+1. **Read before you modify**: read resources (`editor_state` / `project_info` / `instances`) first, then use tools.
+2. **Check compile after script edits**: use `read_console` before continuing.
+3. **Path conventions**: paths relative to project `Assets/`, forward slashes `/`.
+4. **Minimal scene**: new scenes need a Camera + Directional Light.
+5. **Restart after tool changes**: reload session after swapping tool sets / reinstalling.
+
+---
+
+## Quick reconnect (already installed, just dropped)
 
 ```
-1. 开 Unity → 启动 MCP Bridge（确认 8080 监听）
-2. claude mcp list        # 应显示 ✔ Connected
-3. /exit 重进会话          # 加载 Unity 工具
+1. Open Unity → start MCP Bridge (confirm 8080 listening)
+2. claude mcp list        # should show ✔ Connected
+3. /exit to reload        # load Unity tools
 ```
 
 ---
 
-## 参考参数（非通用，按需替换）
+## Reference values (non-universal, swap as needed)
 
-- 插件源：`https://github.com/CoplayDev/unity-mcp.git`（包 `com.coplaydev.unity-mcp`）
-- 服务地址：`http://127.0.0.1:8080/mcp`
-- 注册命令：`claude mcp add --scope user --transport http UnityMCP http://127.0.0.1:8080/mcp`
+- Plugin source: `https://github.com/CoplayDev/unity-mcp.git` (package `com.coplaydev.unity-mcp`)
+- Server URL: `http://127.0.0.1:8080/mcp`
+- Register command: `claude mcp add --scope user --transport http UnityMCP http://127.0.0.1:8080/mcp`

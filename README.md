@@ -1,46 +1,46 @@
 # unity-mcp-setup
 
-把 Unity 编辑器通过 MCP 接入 Claude Code 的安装与排错指南（skill）。装好后即可用对话操控 Unity：建物体、写脚本、搭场景、调材质、跑测试、截图。
+A Claude Code **skill** for connecting the Unity Editor to Claude Code via MCP — install + troubleshooting, written so any Claude instance can read it and install it successfully. HTTP mode, no Python/uv needed.
 
-## 这是什么
+[中文说明](README.zh.md) · [中文 SKILL](SKILL.zh.md)
 
-一个 Claude Code **skill**，让任何 Claude 实例一眼看懂「如何把 Unity 接到 Claude Code」并照着装成功。HTTP 模式，无需 Python/uv。
+## What this is
 
-## 如何安装这个 skill
+Once installed, you can control Unity by conversation: create objects, write scripts, build scenes, tweak materials, run tests, take screenshots.
 
-任选其一：
+## Install this skill
 
-**方式 A — 直接放进 skills 目录**
+Either:
 
-把本仓库克隆/拷贝到 Claude Code 的 skills 目录：
+**A. Clone into the skills directory**
 
 ```bash
-# 项目级（仅当前项目生效）
+# project-level (current project only)
 git clone https://github.com/wangming123456456/claude-code-unity-mcp.git .claude/skills/unity-mcp-setup
 
-# 或用户级（全局生效）
+# or user-level (global)
 git clone https://github.com/wangming123456456/claude-code-unity-mcp.git ~/.claude/skills/unity-mcp-setup
 ```
 
-**方式 B — 用 skills CLI**（若装了 `npx skills`）
+**B. Via the skills CLI** (if `npx skills` is installed)
 
 ```bash
 npx skills add wangming123456456/claude-code-unity-mcp
 ```
 
-装好后，对 Claude 说「帮我接 Unity MCP」或「Unity MCP 连不上」，它会自动加载本 skill 并带你走完安装。
+Once installed, tell Claude "connect Unity MCP" or "Unity MCP won't connect" — it will load this skill and walk you through the setup.
 
-## 安装后的完整流程（速览）
+## The full flow at a glance
 
-1. Unity 装插件 `MCP for Unity`（git URL）
-2. 启动 HTTP Bridge（8080）
+1. Install the `MCP for Unity` plugin (git URL)
+2. Start the HTTP Bridge (8080)
 3. `claude mcp add --scope user --transport http UnityMCP http://127.0.0.1:8080/mcp`
-4. `claude mcp list` 看到 ✔ Connected
-5. 重启会话
+4. `claude mcp list` shows ✔ Connected
+5. Restart the session
 
-详见 [SKILL.md](SKILL.md)。
+See [SKILL.md](SKILL.md) for details.
 
-## 环境说明
+## Environment
 
-- 实测：Unity 2022.3.62f2 + Windows 11 + Claude Code CLI
-- 插件源：<https://github.com/CoplayDev/unity-mcp.git>
+- Tested: Unity 2022.3.62f2 + Windows 11 + Claude Code CLI
+- Plugin source: <https://github.com/CoplayDev/unity-mcp.git>
