@@ -1,5 +1,8 @@
 # unity-mcp-setup
 
+[![GitHub stars](https://img.shields.io/github/stars/wangming123456456/claude-code-unity-mcp?style=flat-square)](https://github.com/wangming123456456/claude-code-unity-mcp/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A Claude Code **skill** for connecting the Unity Editor to Claude Code via MCP — install + troubleshooting, written so any Claude instance can read it and install it successfully. HTTP mode, no Python/uv needed.
 
 [中文说明](README.zh.md) · [中文 SKILL](SKILL.zh.md)
